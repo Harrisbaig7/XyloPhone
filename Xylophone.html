@@ -1,0 +1,280 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Colorful HTML Xylophone</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Tailwind-like styling using simple CSS (no external deps) -->
+  <style>
+    :root{
+      --bg: #0e0f14;
+      --fg: #f5f7fb;
+      --card: rgba(255,255,255,0.08);
+      --accent: #ffd166;
+      --shadow: rgba(0,0,0,0.4);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%; margin:0}
+    body{
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+      background: radial-gradient(circle at 20% -10%, #2a2a59 0%, #0e0f14 40%), #0e0f14;
+      color: var(--fg);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+    }
+    .container{
+      width: min(1100px, 96vw);
+      display:flex;
+      flex-direction:column;
+      gap:16px;
+    }
+    .card{
+      background: var(--card);
+      border-radius:14px;
+      padding:16px;
+      box-shadow: 0 10px 25px var(--shadow);
+      border:1px solid rgba(255,255,255,0.08);
+    }
+    h1{ font-size:1.75rem; margin:0 0 6px 0; }
+    p{ margin:6px 0 0 0; color:#e6e6e6; }
+    .keyboard{
+      display:flex;
+      align-items:stretch;
+      justify-content:space-between;
+      gap:8px;
+      padding:8px;
+    }
+    /* Key styles */
+    .keyrow{
+      display:flex;
+      gap:8px;
+      align-items:flex-end;
+      justify-content:center;
+      width:100%;
+    }
+    .key{
+      position:relative;
+      height:220px;
+      width: calc(100% / 8 - 8px);
+      border-radius:12px 12px 6px 6px;
+      display:flex;
+      align-items:flex-end;
+      justify-content:center;
+      padding:8px;
+      color:white;
+      cursor:pointer;
+      user-select:none;
+      transition: transform 0.02s ease;
+      outline: none;
+      box-shadow: inset 0 -6px 12px rgba(0,0,0,0.25);
+      border:1px solid rgba(255,255,255,0.25);
+    }
+    .key:active{ transform: scale(0.98); }
+    .key-label{ font-weight:600; font-size:14px; text-shadow:0 1px 2px rgba(0,0,0,0.4); }
+    /* Each key gets a vivid color gradient based on index */
+    .key.color-0{ background: linear-gradient(#ff7e5f,#feb47b); }
+    .key.color-1{ background: linear-gradient(#f6d365,#fda085); }
+    .key.color-2{ background: linear-gradient(#a1c4fd,#c2e9fb); }
+    .key.color-3{ background: linear-gradient(#c3fbd8,#a1e3d9); }
+    .key.color-4{ background: linear-gradient(#fbc2eb,#a6c1ee); }
+    .key.color-5{ background: linear-gradient(#ffd3a5,#fd6585); }
+    .key.color-6{ background: linear-gradient(#ffd9e8,#c6ffdd); }
+    .key.color-7{ background: linear-gradient(#b8e986,#cbd7c9); }
+
+    /* pressed state visual feedback */
+    .key.active{
+      box-shadow: inset 0 6px 14px rgba(0,0,0,0.35),
+                  0 0 0 6px rgba(255,255,255,0.16);
+      transform: translateY(2px);
+      filter: saturate(1.15);
+    }
+
+    /* instruction text area */
+    .instructions{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas;
+      font-size: 13px;
+      color:#e9e9e9;
+      background: rgba(0,0,0,0.25);
+      padding:10px 12px;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,0.15);
+      line-height:1.5;
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+    }
+    .hint{ opacity:.9; }
+    .kbd{ font-family: ui-monospace,SFMono-Regular,Monaco,Consolas; background:#111; padding:2px 6px; border-radius:6px; border:1px solid #333; }
+  </style>
+</head>
+<body>
+  <main class="container" aria-label="Colorful xylophone with keyboard controls">
+    <section class="card" id="intro">
+      <h1>Colorful HTML Xylophone</h1>
+      <p>Play a simple xylophone with Web Audio API. Click keys or press keyboard shortcuts. Each key has a bright color and produces a realistic tone based on a frequency parameter.</p>
+    </section>
+
+    <section class="card" aria-label="Xylophone keys">
+      <div class="keyboard" role="group" aria-label="Xylophone keyboard">
+        <div class="keyrow" id="keys-row" aria-label="Xylophone keys row">
+          <!-- 8 colorful keys: C4 to C5 (approx), you can customize frequencies -->
+          <button class="key color-0" data-note="C4" aria-label="C4" style="--freq:261.63" >C4<div class="key-label">C4</div></button>
+          <button class="key color-1" data-note="D4" aria-label="D4" style="--freq:293.66" >D4<div class="key-label">D4</div></button>
+          <button class="key color-2" data-note="E4" aria-label="E4" style="--freq:329.63" >E4<div class="key-label">E4</div></button>
+          <button class="key color-3" data-note="F4" aria-label="F4" style="--freq:349.23" >F4<div class="key-label">F4</div></button>
+          <button class="key color-4" data-note="G4" aria-label="G4" style="--freq:392.00" >G4<div class="key-label">G4</div></button>
+          <button class="key color-5" data-note="A4" aria-label="A4" style="--freq:440.00" >A4<div class="key-label">A4</div></button>
+          <button class="key color-6" data-note="B4" aria-label="B4" style="--freq:493.88" >B4<div class="key-label">B4</div></button>
+          <button class="key color-7" data-note="C5" aria-label="C5" style="--freq:523.25" >C5<div class="key-label">C5</div></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Instructions">
+      <div class="instructions">
+        <div class="hint">
+          <strong>How to play:</strong>
+          <ul style="margin:0; padding-left:1.2em; line-height:1.4;">
+            <li>Click any key to play a note.</li>
+            <li>Or use the keyboard shortcuts: Q W E R T Y U I to trigger notes C4–C5 (matching the visual order).</li>
+            <li>Sound uses the Web Audio API with a basic resonant "pluck" envelope to resemble a xylophone tone.</li>
+            <li>Keys flash briefly when struck for visual feedback.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Minimal Web Audio setup and per-note frequencies
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioCtx();
+
+    // Simple plucked string-ish tone using a short noise burst shaped by an envelope
+    // Configurable envelope: attack, decay, release
+    function playTone(freq, duration = 0.9) {
+      const now = ctx.currentTime;
+      // Oscillator to generate tone
+      const osc = ctx.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+
+      // Amplitude envelope using GainNode
+      const gain = ctx.createGain();
+      gain.gain.value = 0.0001; // start nearly silent
+
+      // Quick attack, short decay to simulate percussive xylophone hit
+      const att = 0.005;
+      const dec = Math.max(0.15, duration * 0.25);
+      const sus = 0.2;
+      const rel = 0.25;
+
+      gain.gain.exponentialRampToValueAtTime(0.8, now + att);
+      gain.gain.exponentialRampToValueAtTime(0.2, now + att + dec);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + att + dec + sus + rel);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + att + dec + sus + rel + 0.05);
+      // Cleanup after stop
+      osc.onended = () => {
+        osc.disconnect();
+        gain.disconnect();
+      };
+    }
+
+    // Keyboard mapping: Q W E R T Y U I map to C4..C5
+    const keyMap = [
+      {key:'Q', note:'C4', freq:261.63},
+      {key:'W', note:'D4', freq:293.66},
+      {key:'E', note:'E4', freq:329.63},
+      {key:'R', note:'F4', freq:349.23},
+      {key:'T', note:'G4', freq:392.00},
+      {key:'Y', note:'A4', freq:440.00},
+      {key:'U', note:'B4', freq:493.88},
+      {key:'I', note:'C5', freq:523.25},
+    ];
+
+    const keys = Array.from(document.querySelectorAll('.key'));
+
+    // Helper to activate visual feedback
+    function pressVisual(btn){
+      btn.classList.add('active');
+      // remove after a short delay
+      setTimeout(() => btn.classList.remove('active'), 120);
+    }
+
+    // Bind click events
+    keys.forEach((btn, idx) => {
+      // deduce frequency from data-note attribute mapping
+      const note = btn.getAttribute('data-note');
+      const freq = Number(btn.style.getPropertyValue('--freq')) || 0;
+      btn.addEventListener('click', () => {
+        // If freq not set via style, fall back to mapping by index
+        const f = freq || keyMap[idx]?.freq || 440;
+        if (ctx.state !== 'running') {
+          // resume audio context on user gesture if suspended
+          ctx.resume();
+        }
+        pressVisual(btn);
+        playTone(f);
+      });
+    });
+
+    // Keyboard support
+    window.addEventListener('keydown', (e) => {
+      const key = e.key.toUpperCase();
+      const idx = keyMap.findIndex(k => k.key === key);
+      if (idx >= 0) {
+        const btn = keys[idx];
+        if (btn) {
+          pressVisual(btn);
+          playTone(keyMap[idx].freq);
+        }
+      }
+    });
+
+    // Modern browsers require a user gesture to start AudioContext
+    // Provide a lightweight instruction to unlock audio on first interaction
+    function ensureContextUnlocked() {
+      if (ctx.state === 'suspended') {
+        ctx.resume();
+      }
+      // Remove this listener after first interaction
+      window.removeEventListener('pointerdown', ensureContextUnlocked);
+      window.removeEventListener('keydown', ensureContextUnlocked);
+    }
+    window.addEventListener('pointerdown', ensureContextUnlocked, {once:true});
+  </script>
+<script>window.parent.postMessage({ action: "ready" }, "*"); 
+ 
+window.console = new Proxy(console, {
+  get(target, prop) {
+    if (['log', 'warn', 'error'].includes(prop)) {
+      return new Proxy(target[prop], {
+        apply(fn, thisArg, args) {
+          fn.apply(thisArg, args);
+          window.parent.postMessage({ action: 'console', 
+            type: prop, 
+            args: args.map((arg) => {
+              try {
+                return JSON.stringify(arg).replace(/^["']|["']$/g, '');
+              } catch (e) {
+                return arg;
+              }
+            }) 
+          }, '*');
+        }
+      });
+    }
+    return target[prop];
+  }
+});
+</script></body>
+</html>
